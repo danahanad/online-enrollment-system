@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Take Exam – Online Examination System</title> 
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .timer-warning { 
+      animation: pulse 1s infinite;
+      color: #ff4444 !important;          
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .question-card {
+      transition: all 0.3s ease;
+    }
+    .confirm-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .confirm-modal-content {
+      background: white;
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      max-width: 400px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>Online Examination System</small>
+    </div>
+    <div class="header-right">
+      <div class="header-user-name" id="studentName">Student</div>
+      <div class="header-avatar" id="studentAvatar">ST</div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <main class="main-content">
+      
+      
+      <div class="exam-layout">
+        <div class="exam-main">
+          <div class="question-card" id="questionCard">
+            <div class="question-number" id="questionNumber">Question 1 of 0</div>
+            <div class="question-text" id="questionText">Loading exam...</div>
+            <div class="choices" id="choicesContainer"></div>
+            <div class="exam-nav-btns">
+              <button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()" disabled>← Previous</button>
+              <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="exam-sidebar">
+          
+          <div class="exam-timer">
+            <div class="timer-label">TIME REMAINING</div>
+            <div class="timer-value" id="timerDisplay">00:00</div>
+          </div>
+          
+          
+          <div class="q-nav">
+            <div class="q-nav-title">QUESTIONS</div>
+            <div class="q-dots" id="questionDots"></div>
+          </div>
+          
+          
+          <button class="btn btn-success btn-full" onclick="submitExam()" style="margin-top: 16px;">
+            📤 Submit Exam
+          </button>
+        </div>
+      </div>
+      
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    
+    let currentExam = null;
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let timerInterval = null;
+    let timeRemaining = 0; 
+    
+    
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+    
+    function getAllExams() {
+      return JSON.parse(localStorage.getItem('exams')) || [];
+    }
+    
+    
+    function getExamFromUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const examId = parseInt(urlParams.get('id'));
+      if (!examId) return null;
+      
+      const exams = getAllExams();
+      return exams.find(e => e.id === examId);
+    }
+    
+    
+    function hasTakenExam(examId) {
+      const user = getCurrentUser();
+      if (!user) return false;
+      
+      const results = JSON.parse(localStorage.getItem('examResults')) || [];
+      return results.some(r => r.examId === examId && r.userEmail === user.email);
+    }
+    
+    
+    function saveExamResult(score, totalQuestions, percentage, passed) {
+      const user = getCurrentUser();
+      if (!user) return;
+      
+      
+      let correctCount = 0;
+      currentExam.questions.forEach((question, idx) => {
+        if (userAnswers[idx] === question.correctAnswer) {
+          correctCount++;
+        }
+      });
+      
+      const finalScore = correctCount;
+      const finalPercentage = Math.round((finalScore / totalQuestions) * 100);
+      
+      const result = {
+        id: Date.now(),
+        examId: currentExam.id,
+        examTitle: currentExam.title,
+        subject: currentExam.subject,
+        score: finalScore,
+        totalQuestions: totalQuestions,
+        percentScore: finalPercentage,
+        passed: finalPercentage >= currentExam.passingScore,
+        answers: userAnswers,
+        dateTaken: new Date().toLocaleDateString(),
+        timeCompleted: new Date().toLocaleTimeString(),
+        userEmail: user.email
+      };
+      
+      let allResults = JSON.parse(localStorage.getItem('examResults')) || [];
+      allResults.push(result);
+      localStorage.setItem('examResults', JSON.stringify(allResults));
+      
+      return result;
+    }
+    
+    
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      
+      timerInterval = setInterval(() => {
+        if (timeRemaining <= 0) {
+          
+          clearInterval(timerInterval);
+          alert("Time's up! Submitting your exam automatically.");
+          submitExam();
+        } else {
+          timeRemaining--;
+          updateTimerDisplay();
+          
+          
+          const timerEl = document.getElementById('timerDisplay');
+          if (timeRemaining <= 60) {
+            timerEl.classList.add('timer-warning');
+          } else {
+            timerEl.classList.remove('timer-warning');
+          }
+        }
+      }, 1000);
+    }
+    
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      const timerEl = document.getElementById('timerDisplay');
+      timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    
+    function displayQuestion() {
+      if (!currentExam || !currentExam.questions) return;
+      
+      const question = currentExam.questions[currentQuestionIndex];
+      const total = currentExam.questions.length;
+      
+      
+      document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1} of ${total}`;
+      document.getElementById('questionText').textContent = question.text;
+      
+      
+      const choicesContainer = document.getElementById('choicesContainer');
+      choicesContainer.innerHTML = '';
+      
+      question.choices.forEach((choice, idx) => {
+        const isSelected = userAnswers[currentQuestionIndex] === idx;
+        const letter = String.fromCharCode(65 + idx); 
+        
+        const choiceDiv = document.createElement('div');
+        choiceDiv.className = `choice-item ${isSelected ? 'selected' : ''}`;
+        choiceDiv.onclick = () => selectAnswer(idx);
+        
+        choiceDiv.innerHTML = `
+          <div class="choice-label">${letter}</div>
+          <div class="choice-text">${choice}</div>
+        `;
+        
+        choicesContainer.appendChild(choiceDiv);
+      });
+      
+      
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      prevBtn.disabled = currentQuestionIndex === 0;
+      nextBtn.textContent = currentQuestionIndex === total - 1 ? 'Finish Review' : 'Next →';
+      
+      
+      updateQuestionDots();
+    }
+    
+    function selectAnswer(choiceIndex) {
+      userAnswers[currentQuestionIndex] = choiceIndex;
+      displayQuestion(); 
+    }
+    
+    function nextQuestion() {
+      if (currentQuestionIndex < currentExam.questions.length - 1) {
+        currentQuestionIndex++;
+        displayQuestion();
+      } else {
+        
+        if (confirm("You've reached the last question. Would you like to review your answers before submitting?")) {
+          
+        } else {
+          submitExam();
+        }
+      }
+    }
+    
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        displayQuestion();
+      }
+    }
+    
+    function updateQuestionDots() {
+      const container = document.getElementById('questionDots');
+      if (!container) return;
+      
+      container.innerHTML = '';
+      
+      currentExam.questions.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'q-dot';
+        if (userAnswers[idx] !== undefined && userAnswers[idx] !== null) {
+          dot.classList.add('answered');
+        }
+        if (idx === currentQuestionIndex) {
+          dot.classList.add('current');
+        }
+        dot.textContent = idx + 1;
+        dot.onclick = () => {
+          currentQuestionIndex = idx;
+          displayQuestion();
+        };
+        container.appendChild(dot);
+      });
+    }
+    
+    
+    function submitExam() {
+      
+      if (timerInterval) clearInterval(timerInterval);
+      
+      
+      let correctCount = 0;
+      currentExam.questions.forEach((question, idx) => {
+        if (userAnswers[idx] === question.correctAnswer) {
+          correctCount++;
+        }
+      });
+      
+      const total = currentExam.questions.length;
+      const percentage = Math.round((correctCount / total) * 100);
+      const passed = percentage >= currentExam.passingScore;
+      
+      
+      const modalHTML = `
+        <div class="confirm-modal" id="confirmModal">
+          <div class="confirm-modal-content">
+            <h2 style="color: var(--forest); margin-bottom: 20px;">Submit Exam?</h2>
+            <div style="margin-bottom: 20px;">
+              <p><strong>${currentExam.title}</strong></p>
+              <p>You have answered <strong>${userAnswers.filter(a => a !== undefined && a !== null).length}/${total}</strong> questions.</p>
+              <p>Unanswered: <strong>${total - userAnswers.filter(a => a !== undefined && a !== null).length}</strong></p>
+              <hr style="margin: 15px 0;">
+              <p>Predicted Score: <strong>${correctCount}/${total}</strong> (${percentage}%)</p>
+              <p>Passing Score: <strong>${currentExam.passingScore}%</strong></p>
+              <p style="color: ${passed ? 'green' : 'red'}; font-weight: bold;">
+                ${passed ? '✅ You are on track to PASS!' : '⚠️ You may FAIL. Review your answers if possible.'}
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+              <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+              <button class="btn btn-primary" onclick="confirmSubmit()">Confirm Submit</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+    
+    function closeModal() {
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.remove();
+    }
+    
+    function confirmSubmit() {
+      closeModal();
+      
+      
+      let correctCount = 0;
+      currentExam.questions.forEach((question, idx) => {
+        if (userAnswers[idx] === question.correctAnswer) {
+          correctCount++;
+        }
+      });
+      
+      const total = currentExam.questions.length;
+      const percentage = Math.round((correctCount / total) * 100);
+      const passed = percentage >= currentExam.passingScore;
+      
+      
+      const result = saveExamResult(correctCount, total, percentage, passed);
+      
+      
+      const resultHTML = `
+        <div class="confirm-modal" id="resultModal">
+          <div class="confirm-modal-content">
+            <h2 style="color: var(--forest); margin-bottom: 20px;">Exam Submitted! 🎉</h2>
+            <div style="margin-bottom: 20px;">
+              <p><strong>${currentExam.title}</strong></p>
+              <div style="font-size: 3rem; font-weight: bold; color: ${passed ? 'green' : 'red'}; margin: 20px 0;">
+                ${percentage}%
+              </div>
+              <p>Your Score: <strong>${correctCount}/${total}</strong></p>
+              <p>Status: <strong style="color: ${passed ? 'green' : 'red'};">${passed ? 'PASSED' : 'FAILED'}</strong></p>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+              <button class="btn btn-primary" onclick="goToDashboard()">Return to Dashboard</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', resultHTML);
+    }
+    
+    function goToDashboard() {
+      window.location.href = 'dashboard.html';
+    }
+    
+    
+    function loadExam() {
+      
+      const user = getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      
+      const studentName = user.email.split('@')[0];
+      document.getElementById('studentName').textContent = studentName;
+      document.getElementById('studentAvatar').textContent = studentName.substring(0, 2).toUpperCase();
+      
+      
+      currentExam = getExamFromUrl();
+      
+      if (!currentExam) {
+        alert('Exam not found!');
+        window.location.href = 'dashboard.html';
+        return;
+      }
+      
+      
+      if (hasTakenExam(currentExam.id)) {
+        alert('You have already taken this exam!');
+        window.location.href = 'dashboard.html';
+        return;
+      }
+      
+      
+      userAnswers = new Array(currentExam.questions.length).fill(null);
+      
+      
+      timeRemaining = currentExam.duration * 60;
+      updateTimerDisplay();
+      startTimer();
+      
+      
+      displayQuestion();
+    }
+    
+    
+    window.addEventListener('beforeunload', (e) => {
+      if (timerInterval && timeRemaining > 0) {
+        e.preventDefault();
+        e.returnValue = 'You have an ongoing exam. Are you sure you want to leave? Your progress will be lost.';
+      }
+    });
+    
+    loadExam();
+  </script>
+</body>
+</html>

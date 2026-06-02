@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subject Enrollment – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .schedule-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .schedule-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .schedule-card.conflict {
+      opacity: 0.6;
+      background: #fff3f3;
+      border-left: 4px solid var(--danger);
+    }
+    .schedule-card.pending {
+      border-left: 4px solid var(--warning);
+    }
+    .schedule-card.enrolled {
+      border-left: 4px solid var(--success);
+      opacity: 0.7;
+    }
+    .conflict-notice {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>Online Examination System</small>
+    </div>
+    <div class="header-right">
+      <div class="header-user-name" id="headerUserName">Student</div>
+      <div class="header-avatar" id="headerAvatar">ST</div>
+      <button class="hamburger" onclick="toggleSidebar()" style="background:none;border:none;">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">STUDENT PORTAL</div>
+      <nav>
+        <a href="dashboard.html">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="profile.html">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="exam_select.html">
+          <span class="nav-icon">📝</span> Take Exam
+        </a>
+        <a href="history.html">
+          <span class="nav-icon">📜</span> Exam History
+        </a>
+        <a href="enrollment.html" class="active">
+          <span class="nav-icon">📚</span> Enrollment
+        </a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <button class="btn-logout" onclick="logout()">
+        <span>🚪</span> Logout
+      </button>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <div class="page-title-text">Subject Enrollment</div>
+          <div class="page-subtitle">Browse and apply for available subjects</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📋 My Enrolled Subjects</div>
+        <div id="myEnrollmentsContainer">
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-title">📚 Available Subjects for Enrollment</div>
+        <div id="availableSubjectsContainer">
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    function getSubjects() {
+      return JSON.parse(localStorage.getItem('subjects')) || [];
+    }
+
+    function getEnrollmentRequests() {
+      return JSON.parse(localStorage.getItem('enrollmentRequests')) || [];
+    }
+
+    function saveEnrollmentRequests(requests) {
+      localStorage.setItem('enrollmentRequests', JSON.stringify(requests));
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users')) || [];
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    function hasScheduleConflict(newSubject, existingSubjects, subjectsList) {
+      for (let existing of existingSubjects) {
+        const existingSubject = subjectsList.find(s => s.id === existing.subjectId);
+        if (existingSubject && existingSubject.day === newSubject.day) {
+          const newStart = newSubject.startTime;
+          const newEnd = newSubject.endTime;
+          const existingStart = existingSubject.startTime;
+          const existingEnd = existingSubject.endTime;
+          
+          if ((newStart >= existingStart && newStart < existingEnd) ||
+              (newEnd > existingStart && newEnd <= existingEnd) ||
+              (newStart <= existingStart && newEnd >= existingEnd)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function loadEnrollmentPage() {
+      const user = getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const users = getUsers();
+      const userData = users.find(u => u.email === user.email);
+      const profileName = userData?.profile?.firstName || user.email.split('@')[0];
+      document.getElementById('headerUserName').textContent = profileName;
+      document.getElementById('headerAvatar').textContent = profileName.substring(0, 2).toUpperCase();
+      const allSubjects = getSubjects();
+      const requests = getEnrollmentRequests();
+      const myRequests = requests.filter(r => r.studentEmail === user.email);
+      const approvedEnrollments = myRequests.filter(r => r.status === 'approved');
+      const pendingEnrollments = myRequests.filter(r => r.status === 'pending');
+      const enrolledSubjectIds = approvedEnrollments.map(r => r.subjectId);
+      const pendingSubjectIds = pendingEnrollments.map(r => r.subjectId);
+      const subjectsWithStatus = allSubjects.map(subject => {
+        let status = 'available';
+        if (enrolledSubjectIds.includes(subject.id)) status = 'enrolled';
+        else if (pendingSubjectIds.includes(subject.id)) status = 'pending';
+        
+        return { ...subject, status };
+      });
+
+      const enrolledSubjects = subjectsWithStatus.filter(s => s.status === 'enrolled');
+      const availableSubjects = subjectsWithStatus.filter(s => s.status === 'available');
+      const subjectsWithConflict = availableSubjects.map(subject => {
+        const hasConflict = hasScheduleConflict(subject, approvedEnrollments, allSubjects);
+        return { ...subject, hasConflict };
+      });
+
+      const enrollmentsContainer = document.getElementById('myEnrollmentsContainer');
+      if (enrolledSubjects.length === 0 && pendingEnrollments.length === 0) {
+        enrollmentsContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">You are not enrolled in any subjects yet.</div>';
+      } else {
+        let html = '';
+        
+        if (enrolledSubjects.length > 0) {
+          html += `<h4 style="margin-bottom:12px;color:var(--success);">✓ Enrolled Subjects</h4>`;
+          html += enrolledSubjects.map(subj => `
+            <div class="schedule-card enrolled">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>${subj.code} - ${subj.name}</strong><br>
+                  <small>${subj.day} | ${subj.startTime} - ${subj.endTime} | ${subj.room}</small><br>
+                  <small>Instructor: ${subj.instructor}</small>
+                </div>
+                <span class="badge badge-pass">Enrolled ✓</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        
+        if (pendingEnrollments.length > 0) {
+          html += `<h4 style="margin-bottom:12px;margin-top:16px;color:var(--warning);">⏳ Pending Requests</h4>`;
+          const pendingSubjects = subjectsWithStatus.filter(s => pendingSubjectIds.includes(s.id));
+          html += pendingSubjects.map(subj => `
+            <div class="schedule-card pending">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <strong>${subj.code} - ${subj.name}</strong><br>
+                  <small>${subj.day} | ${subj.startTime} - ${subj.endTime} | ${subj.room}</small>
+                </div>
+                <span class="badge badge-pending">Pending Approval</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        
+        enrollmentsContainer.innerHTML = html;
+      }
+      const availableContainer = document.getElementById('availableSubjectsContainer');
+      const availableFiltered = subjectsWithConflict.filter(s => s.status === 'available');
+      
+      if (availableFiltered.length === 0) {
+        availableContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);">No available subjects for enrollment at this time.</div>';
+      } else {
+        availableContainer.innerHTML = availableFiltered.map(subj => `
+          <div class="schedule-card ${subj.hasConflict ? 'conflict' : ''}">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <strong>${subj.code} - ${subj.name}</strong><br>
+                <small>📅 ${subj.day} | ⏰ ${subj.startTime} - ${subj.endTime}</small><br>
+                <small>🏠 ${subj.room} | 👨‍🏫 ${subj.instructor}</small>
+              </div>
+              <div>
+                ${subj.hasConflict ? 
+                  `<span class="badge badge-fail">⚠️ Schedule Conflict</span>` : 
+                  `<button class="btn btn-primary btn-sm" onclick="requestEnrollment(${subj.id})">Apply for Enrollment →</button>`
+                }
+              </div>
+            </div>
+            ${subj.hasConflict ? 
+              `<div class="conflict-notice">⚠️ This subject conflicts with a subject you are already enrolled in. You cannot apply for this schedule.</div>` : 
+              ''
+            }
+          </div>
+        `).join('');
+      }
+    }
+    
+    function requestEnrollment(subjectId) {
+      const user = getCurrentUser();
+      if (!user) return;
+      
+      const allSubjects = getSubjects();
+      const subject = allSubjects.find(s => s.id === subjectId);
+      
+      if (!subject) {
+        alert('Subject not found');
+        return;
+      }
+      
+      const requests = getEnrollmentRequests();
+      const myRequests = requests.filter(r => r.studentEmail === user.email);
+      const approvedRequests = myRequests.filter(r => r.status === 'approved');
+      
+      // Check for schedule conflict with already approved enrollments
+      const hasConflict = hasScheduleConflict(subject, approvedRequests, allSubjects);
+      
+      if (hasConflict) {
+        alert('Cannot apply for this subject! The schedule conflicts with a subject you are already enrolled in.');
+        return;
+      }
+      
+      // Check if already requested
+      const alreadyRequested = myRequests.some(r => r.subjectId === subjectId);
+      if (alreadyRequested) {
+        alert('You have already requested this subject or are already enrolled.');
+        return;
+      }
+      
+      // Create enrollment request
+      const newRequest = {
+        id: Date.now(),
+        subjectId: subjectId,
+        studentEmail: user.email,
+        status: 'pending',
+        requestedAt: new Date().toISOString()
+      };
+      
+      requests.push(newRequest);
+      saveEnrollmentRequests(requests);
+      
+      alert(`Enrollment request for ${subject.code} - ${subject.name} has been submitted for approval.`);
+      loadEnrollmentPage();
+    }
+    
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop();
+      const links = document.querySelectorAll('.sidebar nav a');
+      links.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPage) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+    
+    function setupSidebarLinks() {
+      const links = document.querySelectorAll('.sidebar nav a, .btn-logout');
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+          }
+        });
+      });
+    }
+    
+    function checkAuth() {
+      const user = localStorage.getItem('currentUser');
+      if (!user) {
+        window.location.href = 'login.html';
+      }
+    }
+    
+    function init() {
+      checkAuth();
+      loadEnrollmentPage();
+      setActiveNavLink();
+      setupSidebarLinks();
+    }
+    
+    init();
+  </script>
+</body>
+</html>

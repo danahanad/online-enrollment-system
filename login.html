@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>of Technology</small>
+    </div>
+    <div class="header-right">
+      <a href="admin.html" style="font-size:0.78rem;color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Admin Portal →</a>
+    </div>
+  </header>
+
+  <div class="auth-content">
+    <div class="auth-card">
+
+      <div class="auth-left">
+        <div>
+          <div class="auth-left-title">Online Examination System</div>
+          <div class="auth-left-sub">A secure, modern platform for conducting assessments with ease.</div>
+          <div class="auth-left-features">
+            <div class="auth-feature">
+              <div class="feat-icon">⏱️</div>
+              <span>Timed exams with auto-submit</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">📊</div>
+              <span>Instant results & score tracking</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">🔒</div>
+              <span>Secure &amp; proctored environment</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">📱</div>
+              <span>Works on any device</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.25);">Ramilo Institute of Technology &copy; 2025</div>
+      </div>
+
+      <div class="auth-right">
+        <h2>Welcome back</h2>
+        <p class="auth-desc">Sign in to access your examination portal.</p>
+
+        <div id="login-alert" style="display:none;" class="alert alert-danger" style="margin-bottom:12px;">
+          Invalid credentials. Please try again.
+        </div>
+
+        <div class="auth-form">
+          <div class="form-group">
+            <label>Student ID or Email</label>
+            <input type="text" id="login-id" placeholder="danaheryka.ramilo@perpetual.edu.ph" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div style="position:relative;">
+              <input type="password" id="login-pw" placeholder="Enter your password" autocomplete="current-password" style="padding-right:44px;" />
+              <button type="button" onclick="togglePw('login-pw',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text-muted);">👁️</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <a href="forgot.html" style="font-size:0.78rem;color:var(--sage);text-decoration:none;">Forgot password?</a>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Sign In</button>
+        </div>
+
+        <div class="auth-link">
+          Don't have an account? <a href="register.html">Create one here</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links">
+      <a href="#">Help</a>
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+    function doLogin() {
+      const id = document.getElementById('login-id').value.trim();
+      const pw = document.getElementById('login-pw').value.trim();
+      if (!id || !pw) {
+        const a = document.getElementById('login-alert');
+        a.textContent = 'Please fill in all fields.';
+        a.style.display = 'flex';
+        return;
+      }
+      
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+<script src="js/auth.js"></script>
+
+</body>
+</html>

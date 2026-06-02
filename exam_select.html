@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Select Exam – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>Online Examination System</small>
+    </div>
+    <div class="header-right">
+      <div class="header-user-name" id="headerUserName">Student</div>
+      <div class="header-avatar" id="headerAvatar">ST</div>
+      <button class="hamburger" onclick="toggleSidebar()" style="background:none;border:none;">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-body">
+    
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">STUDENT PORTAL</div>
+      <nav>
+        <a href="dashboard.html">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="profile.html">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="exam_select.html" class="active">
+          <span class="nav-icon">📝</span> Take Exam
+        </a>
+        <a href="history.html">
+          <span class="nav-icon">📜</span> Exam History
+        </a>
+        <a href="enrollment.html">
+          <span class="nav-icon">📚</span> Enrollment
+        </a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <button class="btn-logout" onclick="logout()">
+        <span>🚪</span> Logout
+      </button>
+    </aside>
+
+    
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <div class="page-title-text">Take an Exam</div>
+          <div class="page-subtitle">Select an exam from the list below to begin.</div>
+        </div>
+      </div>
+
+      
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card" style="--accent:var(--sage);">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Total Available</div>
+          <div class="stat-value" id="totalAvailable">0</div>
+          <div class="stat-note">exams ready</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--gold);">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="totalCompleted">0</div>
+          <div class="stat-note">exams taken</div>
+        </div>
+        <div class="stat-card" style="--accent:#52a8b7;">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="inProgress">0</div>
+          <div class="stat-note">unfinished exams</div>
+        </div>
+      </div>
+
+      
+      <div class="panel">
+        <div class="panel-title">📋 Available Exams</div>
+        <div id="availableExamsContainer">
+          
+        </div>
+      </div>
+
+      
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-title">✅ Completed Exams</div>
+        <div id="completedExamsContainer">
+          
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    
+    
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    function getAllExams() {
+      return JSON.parse(localStorage.getItem('exams')) || [];
+    }
+
+    function getUserResults() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const allResults = JSON.parse(localStorage.getItem('examResults')) || [];
+      return allResults.filter(r => r.userEmail === user.email);
+    }
+
+    function getInProgressExams() {
+      const inProgress = JSON.parse(localStorage.getItem('examInProgress')) || [];
+      const user = getCurrentUser();
+      if (!user) return [];
+      return inProgress.filter(p => p.userEmail === user.email);
+    }
+
+    
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    
+    function loadExams() {
+      const user = getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const userData = users.find(u => u.email === user.email);
+      const profileName = userData?.profile?.firstName || user.email.split('@')[0];
+      document.getElementById('headerUserName').textContent = profileName;
+      document.getElementById('headerAvatar').textContent = profileName.substring(0, 2).toUpperCase();
+
+      
+      const allExams = getAllExams();
+      const results = getUserResults();
+      const takenExamIds = results.map(r => r.examId);
+      const inProgressExams = getInProgressExams();
+      const inProgressIds = inProgressExams.map(p => p.examId);
+
+      
+      const availableExams = allExams.filter(exam => 
+        !takenExamIds.includes(exam.id) && 
+        !inProgressIds.includes(exam.id) && 
+        exam.status === 'published'
+      );
+      
+      const completedExams = allExams.filter(exam => 
+        takenExamIds.includes(exam.id)
+      ).map(exam => {
+        const result = results.find(r => r.examId === exam.id);
+        return { ...exam, result };
+      });
+
+      
+      document.getElementById('totalAvailable').textContent = availableExams.length;
+      document.getElementById('totalCompleted').textContent = completedExams.length;
+      document.getElementById('inProgress').textContent = inProgressExams.length;
+
+      
+      const availableContainer = document.getElementById('availableExamsContainer');
+      if (availableExams.length === 0) {
+        availableContainer.innerHTML = `
+          <div style="text-align:center;padding:40px;color:var(--text-muted);">
+            📭 No available exams at the moment. Check back later!
+          </div>
+        `;
+      } else {
+        availableContainer.innerHTML = availableExams.map(exam => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:15px;">
+            <div style="flex:1;">
+              <h3 style="margin-bottom:8px;color:var(--forest);">${exam.title}</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:15px;margin-bottom:8px;">
+                <span style="font-size:0.8rem;color:var(--text-muted);">📚 ${exam.subject}</span>
+                <span style="font-size:0.8rem;color:var(--text-muted);">⏱️ ${exam.duration} minutes</span>
+                <span style="font-size:0.8rem;color:var(--text-muted);">❓ ${exam.questions?.length || 0} questions</span>
+              </div>
+              <div>
+                <span class="badge badge-active">Available</span>
+                <span style="font-size:0.75rem;color:var(--text-muted); margin-left:10px;">Passing Score: ${exam.passingScore}%</span>
+              </div>
+            </div>
+            <div>
+              <a href="take_exam.html?id=${exam.id}" class="btn btn-primary btn-lg">
+                📝 Start Exam →
+              </a>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      
+      const completedContainer = document.getElementById('completedExamsContainer');
+      if (completedExams.length === 0) {
+        completedContainer.innerHTML = `
+          <div style="text-align:center;padding:40px;color:var(--text-muted);">
+            📭 No completed exams yet. Take your first exam!
+          </div>
+        `;
+      } else {
+        completedContainer.innerHTML = completedExams.map(exam => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:15px;opacity:0.8;">
+            <div style="flex:1;">
+              <h3 style="margin-bottom:8px;color:var(--forest);">${exam.title}</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:15px;margin-bottom:8px;">
+                <span style="font-size:0.8rem;color:var(--text-muted);">📚 ${exam.subject}</span>
+                <span style="font-size:0.8rem;color:var(--text-muted);">⏱️ ${exam.duration} minutes</span>
+              </div>
+              <div>
+                <span class="badge ${exam.result?.passed ? 'badge-pass' : 'badge-fail'}">
+                  ${exam.result?.passed ? 'Passed' : 'Failed'}
+                </span>
+                <span style="font-size:0.8rem;color:var(--text-muted); margin-left:10px;">
+                  Score: ${exam.result?.score}/${exam.result?.totalQuestions} (${exam.result?.percentScore}%)
+                </span>
+                <span style="font-size:0.75rem;color:var(--text-muted); margin-left:10px;">
+                  Taken: ${exam.result?.dateTaken}
+                </span>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-outline" disabled style="opacity:0.6;">
+                ✅ Completed
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    
+    function checkInProgress() {
+      const inProgress = getInProgressExams();
+      if (inProgress.length > 0) {
+        const examIds = inProgress.map(p => p.examId).join(', ');
+        const shouldResume = confirm(`You have ${inProgress.length} unfinished exam(s). Do you want to resume?`);
+        if (shouldResume) {
+          window.location.href = `take_exam.html?id=${inProgress[0].examId}&resume=true`;
+        }
+      }
+    }
+
+    
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop();
+      const links = document.querySelectorAll('.sidebar nav a');
+      links.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPage || (currentPage === '' && href === 'exam_select.html')) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+
+    
+    function setupSidebarLinks() {
+      const links = document.querySelectorAll('.sidebar nav a, .btn-logout');
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+          }
+        });
+      });
+    }
+
+    
+    function checkAuth() {
+      const user = localStorage.getItem('currentUser');
+      if (!user) {
+        window.location.href = 'login.html';
+      }
+    }
+
+    
+    function init() {
+      checkAuth();
+      loadExams();
+      checkInProgress();
+      setActiveNavLink();
+      setupSidebarLinks();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>

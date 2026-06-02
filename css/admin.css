@@ -1,0 +1,207 @@
+
+@import url('style.css');
+
+
+.header-avatar {
+  background: var(--gold);
+  color: var(--forest);
+}
+
+
+.sidebar-admin-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 0 20px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar-admin-label::before {
+  content: '⬡';
+  font-size: 0.7rem;
+}
+
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+.stat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.04);
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+  border-top: 3px solid var(--gold);
+}
+.stat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  background: var(--cream);
+}
+
+
+.panel .form-grid input,
+.panel .form-grid select,
+.panel .form-grid textarea {
+  background: var(--cream);
+}
+
+
+.btn-primary-dark {
+  background: var(--forest);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 22px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary-dark:hover {
+  background: var(--forest-mid);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.btn-edit {
+  background: var(--gold);
+  color: var(--forest);
+  border: none;
+  border-radius: var(--radius);
+  padding: 10px 22px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.btn-edit:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 20px 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(0,0,0,0.04);
+  border-left: 4px solid var(--gold);
+}
+.detail-header .label {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--forest);
+  font-weight: 600;
+}
+.detail-header .count {
+  font-family: var(--font-head);
+  font-size: 2.2rem;
+  color: var(--forest);
+  font-weight: 700;
+  line-height: 1;
+}
+
+
+.action-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+
+.login-outer {
+  width: 100%;
+  max-width: 820px;
+}
+.page-title {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.login-wrapper {
+  background: var(--white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  overflow: hidden;
+}
+.login-illustration {
+  background: linear-gradient(160deg, var(--forest-mid), var(--forest));
+  flex: 0 0 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+.login-panel {
+  flex: 1;
+  padding: 44px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.forgot-link {
+  font-size: 0.76rem;
+  color: var(--sage);
+  text-decoration: none;
+  margin-top: 4px;
+  display: inline-block;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+
+.page-body {
+  background: var(--cream);
+}
+
+@media (max-width: 768px) {
+  .login-wrapper { flex-direction: column; }
+  .login-illustration { flex: none; padding: 28px; }
+  .login-panel { padding: 28px 24px; }
+  .stat-cards { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .stat-cards { grid-template-columns: 1fr; }
+  .btn-row { flex-direction: column; }
+}

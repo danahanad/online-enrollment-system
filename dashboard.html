@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>Online Examination System</small>
+    </div>
+    <div class="header-right">
+      <div class="header-user-name" id="headerUserName">Student</div>
+      <div class="header-avatar" id="headerAvatar">ST</div>
+      <button class="hamburger" onclick="toggleSidebar()" style="background:none;border:none;">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">STUDENT PORTAL</div>
+      <nav>
+        <a href="dashboard.html" class="active">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="profile.html">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="exam_select.html">
+          <span class="nav-icon">📝</span> Take Exam
+        </a>
+        <a href="history.html">
+          <span class="nav-icon">📜</span> Exam History
+        </a>
+        <a href="enrollment.html">
+          <span class="nav-icon">📚</span> Enrollment
+        </a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <button class="btn-logout" onclick="logout()">
+        <span>🚪</span> Logout
+      </button>
+    </aside>
+
+    <main class="main-content">
+
+      <div class="page-header">
+        <div>
+          <div class="page-title-text" id="greeting">Welcome! 👋</div>
+          <div class="page-subtitle">Here's an overview of your academic progress.</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:var(--sage);">
+          <div class="stat-icon">📝</div>
+          <div class="stat-label">Available Exams</div>
+          <div class="stat-value" id="availableExamsCount">0</div>
+          <div class="stat-note">ready to take</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--gold);">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Exams Taken</div>
+          <div class="stat-value" id="takenCount">0</div>
+          <div class="stat-note">total completed</div>
+        </div>
+        <div class="stat-card" style="--accent:#52a8b7;">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-label">Average Score</div>
+          <div class="stat-value" id="avgScore">0%</div>
+          <div class="stat-note" id="avgNote">no data yet</div>
+        </div>
+        <div class="stat-card" style="--accent:#b752b7;">
+          <div class="stat-icon">📚</div>
+          <div class="stat-label">Subjects Enrolled</div>
+          <div class="stat-value" id="subjectsEnrolledCount">0</div>
+          <div class="stat-note">Current semester</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📋 Available Exams</div>
+        <div id="availableExamsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title" style="display:flex;align-items:center;justify-content:space-between;">
+          <span>📊 Recent Results</span>
+          <a href="history.html" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="table-wrap" style="box-shadow:none;border:none;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Exam</th><th>Subject</th><th>Score</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📣 Announcements</div>
+        <div id="announcementsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    function getAllExams() {
+      return JSON.parse(localStorage.getItem('exams')) || [];
+    }
+
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    function getUserResults() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const allResults = JSON.parse(localStorage.getItem('examResults')) || [];
+      return allResults.filter(r => r.userEmail === user.email);
+    }
+
+    function getTakenExamIds() {
+      const results = getUserResults();
+      return results.map(r => r.examId);
+    }
+
+    function getAnnouncements() {
+      return JSON.parse(localStorage.getItem('announcements')) || [];
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users')) || [];
+    }
+
+    function getEnrolledSubjectsCount() {
+      const user = getCurrentUser();
+      if (!user) return 0;
+      const users = getUsers();
+      const userData = users.find(u => u.email === user.email);
+      if (userData && userData.enrolledSubjects) {
+        return userData.enrolledSubjects.length;
+      }
+      return 0;
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    function loadDashboard() {
+      const user = getCurrentUser();
+      const users = getUsers();
+      const userData = users.find(u => u.email === user?.email);
+      
+      const greetingEl = document.getElementById('greeting');
+      const headerUserName = document.getElementById('headerUserName');
+      const headerAvatar = document.getElementById('headerAvatar');
+      
+      if (user && user.email) {
+        const profileName = userData?.profile?.firstName || user.email.split('@')[0];
+        greetingEl.innerHTML = `Welcome, ${profileName}! 👋`;
+        headerUserName.textContent = profileName;
+        headerAvatar.textContent = profileName.substring(0, 2).toUpperCase();
+      } else {
+        greetingEl.innerHTML = `Welcome! 👋`;
+        headerUserName.textContent = 'Student';
+        headerAvatar.textContent = 'ST';
+      }
+
+      const results = getUserResults();
+      const takenExamIds = getTakenExamIds();
+      const allExams = getAllExams();
+      const availableExams = allExams.filter(exam => 
+        !takenExamIds.includes(exam.id) && exam.status === 'published'
+      );
+      
+      const takenCount = results.length;
+      document.getElementById('takenCount').textContent = takenCount;
+      document.getElementById('availableExamsCount').textContent = availableExams.length;
+      document.getElementById('subjectsEnrolledCount').textContent = getEnrolledSubjectsCount();
+      
+      let totalPercent = 0;
+      results.forEach(r => totalPercent += r.percentScore || 0);
+      const avgPercent = takenCount > 0 ? Math.round(totalPercent / takenCount) : 0;
+      document.getElementById('avgScore').textContent = avgPercent + '%';
+      
+      const avgNote = document.getElementById('avgNote');
+      if (takenCount === 0) {
+        avgNote.textContent = 'no exams taken yet';
+      } else if (avgPercent >= 75) {
+        avgNote.textContent = 'good standing!';
+      } else {
+        avgNote.textContent = 'needs improvement';
+      }
+
+      const availableContainer = document.getElementById('availableExamsList');
+      if (availableExams.length === 0) {
+        availableContainer.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">📭 No available exams at the moment. Check back later!</div>';
+      } else {
+        availableContainer.innerHTML = availableExams.map(exam => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;color:var(--text);">${exam.title}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">${exam.subject} · ${exam.duration} minutes · ${exam.questions?.length || 0} questions</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="badge badge-active">Available</span>
+              <a href="take_exam.html?id=${exam.id}" class="btn btn-primary btn-sm">Start Exam</a>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const resultsBody = document.getElementById('resultsBody');
+      if (results.length === 0) {
+        resultsBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;">📭 No exams taken yet. Take your first exam!</td></tr>`;
+      } else {
+        const recentResults = [...results].reverse().slice(0, 5);
+        resultsBody.innerHTML = recentResults.map(r => `
+          <tr>
+            <td>${r.examTitle || r.examName}</td>
+            <td>${r.subject}</td>
+            <td><strong>${r.score}/${r.totalQuestions}</strong> <span style="color:var(--text-muted);font-size:0.75rem;">(${r.percentScore}%)</span></td>
+            <td>${r.dateTaken}</td>
+            <td><span class="badge ${r.passed ? 'badge-pass' : 'badge-fail'}">${r.passed ? 'Pass' : 'Fail'}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      const announcements = getAnnouncements();
+      const announcementsContainer = document.getElementById('announcementsList');
+      if (announcements.length === 0) {
+        announcementsContainer.innerHTML = '<div style="padding:12px 14px;background:var(--warning-light);border-radius:var(--radius);border-left:3px solid var(--gold);">No announcements at this time.</div>';
+      } else {
+        announcementsContainer.innerHTML = announcements.map(a => `
+          <div style="padding:12px 14px;background:var(--warning-light);border-radius:var(--radius);border-left:3px solid var(--gold);">
+            <div style="font-size:0.82rem;font-weight:600;color:#7a5a00;">${a.title}</div>
+            <div style="font-size:0.78rem;color:#7a5a00;margin-top:2px;">${a.content}</div>
+            <div style="font-size:0.7rem;color:#7a5a00;margin-top:6px;">Posted: ${a.date}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop();
+      const links = document.querySelectorAll('.sidebar nav a');
+      links.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPage || (currentPage === '' && href === 'dashboard.html')) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+
+    function checkAuth() {
+      const user = localStorage.getItem('currentUser');
+      if (!user) {
+        window.location.href = 'login.html';
+      }
+    }
+
+    function initializeSampleData() {
+      const existingExams = getAllExams();
+      if (existingExams.length === 0) {
+        const sampleExams = [
+          {
+            id: 1001,
+            title: "Midterm Examination - Mathematics",
+            subject: "MATH 101",
+            duration: 60,
+            passingScore: 75,
+            status: "published",
+            questions: [
+              { text: "What is the value of π (pi) approximately?", choices: ["3.14", "2.71", "1.62", "4.20"], correctAnswer: 0 },
+              { text: "What is 15 × 4?", choices: ["45", "60", "75", "50"], correctAnswer: 1 }
+            ],
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: 1002,
+            title: "Computer Programming - Finals",
+            subject: "CS 201",
+            duration: 90,
+            passingScore: 75,
+            status: "published",
+            questions: [
+              { text: "Which of the following is a programming language?", choices: ["HTML", "CSS", "JavaScript", "XML"], correctAnswer: 2 },
+              { text: "What does 'HTML' stand for?", choices: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "None of the above"], correctAnswer: 0 }
+            ],
+            createdAt: new Date().toISOString()
+          }
+        ];
+        localStorage.setItem('exams', JSON.stringify(sampleExams));
+      }
+      
+      const existingAnnouncements = getAnnouncements();
+      if (existingAnnouncements.length === 0) {
+        const sampleAnnouncements = [
+          { title: "Welcome to Online Examination System", content: "Please check your dashboard regularly for new exams.", date: new Date().toLocaleDateString() },
+          { title: "Exam Guidelines", content: "Make sure you have a stable internet connection before starting any exam.", date: new Date().toLocaleDateString() }
+        ];
+        localStorage.setItem('announcements', JSON.stringify(sampleAnnouncements));
+      }
+    }
+
+    function setupSidebarLinks() {
+      const links = document.querySelectorAll('.sidebar nav a, .btn-logout');
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+          }
+        });
+      });
+    }
+
+    function init() {
+      checkAuth();
+      initializeSampleData();
+      loadDashboard();
+      setActiveNavLink();
+      setupSidebarLinks();
+    }
+
+    init();
+  </script>
+</body>
+</html>

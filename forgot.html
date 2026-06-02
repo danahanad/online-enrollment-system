@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Password – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>of Technology</small>
+    </div>
+    <div class="header-right">
+      <a href="login.html"
+         style="font-size:0.78rem;color:rgba(255,255,255,0.4);text-decoration:none;"
+         onmouseover="this.style.color='var(--gold)'"
+         onmouseout="this.style.color='rgba(255,255,255,0.4)'">
+         ← Back to Login
+      </a>
+    </div>
+  </header>
+
+  <div class="auth-content">
+    <div class="auth-card">
+
+    z
+      <div class="auth-left">
+        <div>
+          <div class="auth-left-title">Password Recovery</div>
+          <div class="auth-left-sub">
+            Reset your password and regain access to your account.
+          </div>
+
+          <div class="auth-left-features">
+            <div class="auth-feature">
+              <div class="feat-icon">🔑</div>
+              <span>Secure password reset</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">⚡</div>
+              <span>Quick account recovery</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">🔒</div>
+              <span>Protected user data</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">📱</div>
+              <span>Accessible anywhere</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.25);">
+          Ramilo Institute of Technology &copy; 2025
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <h2>Reset Password</h2>
+        <p class="auth-desc">Enter your email and new password.</p>
+
+        <div id="login-alert" style="display:none;" class="alert alert-danger"></div>
+
+        <div class="auth-form">
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reset-email" placeholder="you@example.com" />
+          </div>
+
+          <div class="form-group">
+            <label>New Password</label>
+            <div style="position:relative;">
+              <input type="password" id="new-password" placeholder="Enter new password" style="padding-right:44px;" />
+              <button type="button"
+                onclick="togglePw('new-password',this)"
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div style="position:relative;">
+              <input type="password" id="confirm-password" placeholder="Confirm password" style="padding-right:44px;" />
+              <button type="button"
+                onclick="togglePw('confirm-password',this)"
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" onclick="handleReset()">
+            Reset Password
+          </button>
+
+        </div>
+
+        <div class="auth-link">
+          Remember your password? <a href="login.html">Sign in here</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links">
+      <a href="#">Help</a>
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+
+    function handleReset() {
+      const email = document.getElementById('reset-email').value.trim();
+      const newPw = document.getElementById('new-password').value.trim();
+      const confirm = document.getElementById('confirm-password').value.trim();
+
+      if (!email || !newPw || !confirm) {
+        showAlert("Please fill in all fields.");
+        return;
+      }
+
+      if (newPw !== confirm) {
+        showAlert("Passwords do not match.");
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      const userIndex = users.findIndex(u => u.email === email);
+
+      if (userIndex === -1) {
+        showAlert("User not found.");
+        return;
+      }
+
+      users[userIndex].password = newPw;
+
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert("Password successfully reset!");
+      window.location.href = "login.html";
+    }
+
+    function showAlert(msg) {
+      const a = document.getElementById('login-alert');
+      a.textContent = msg;
+      a.style.display = 'flex';
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>of Technology</small>
+    </div>
+    <div class="header-right">
+      <a href="login.html" style="font-size:0.78rem;color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.2s;"
+         onmouseover="this.style.color='var(--gold)'"
+         onmouseout="this.style.color='rgba(255,255,255,0.4)'">
+         ← Back to Login
+      </a>
+    </div>
+  </header>
+
+  <div class="auth-content">
+    <div class="auth-card">
+
+      
+      <div class="auth-left">
+        <div>
+          <div class="auth-left-title">Online Examination System</div>
+          <div class="auth-left-sub">
+            Create your account and start taking exams anytime, anywhere.
+          </div>
+
+          <div class="auth-left-features">
+            <div class="auth-feature">
+              <div class="feat-icon">📝</div>
+              <span>Easy account registration</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">⚡</div>
+              <span>Quick access to exams</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">🔐</div>
+              <span>Secure login system</span>
+            </div>
+            <div class="auth-feature">
+              <div class="feat-icon">📱</div>
+              <span>Works on any device</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.25);">
+          Ramilo Institute of Technology &copy; 2025
+        </div>
+      </div>
+
+      
+      <div class="auth-right">
+        <h2>Create Account</h2>
+        <p class="auth-desc">Sign up to access the examination portal.</p>
+
+        <div id="login-alert" style="display:none;" class="alert alert-danger">
+          Error message here
+        </div>
+
+        <div class="auth-form">
+
+          <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="reg-id" placeholder="2025-0001" />
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" />
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div style="position:relative;">
+              <input type="password" id="reg-pw" placeholder="Enter password" style="padding-right:44px;" />
+              <button type="button"
+                onclick="togglePw('reg-pw',this)"
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div style="position:relative;">
+              <input type="password" id="reg-confirm" placeholder="Confirm password" style="padding-right:44px;" />
+              <button type="button"
+                onclick="togglePw('reg-confirm',this)"
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full btn-lg" onclick="handleRegister()">
+            Create Account
+          </button>
+        </div>
+
+        <div class="auth-link">
+          Already have an account? <a href="login.html">Sign in here</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links">
+      <a href="#">Help</a>
+      <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </div>
+  </footer>
+
+  
+  <script>
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+    }
+
+    function handleRegister() {
+      const id = document.getElementById('reg-id').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pw = document.getElementById('reg-pw').value.trim();
+      const confirm = document.getElementById('reg-confirm').value.trim();
+
+      if (!id || !email || !pw || !confirm) {
+        showAlert("Please fill in all fields.");
+        return;
+      }
+
+      if (pw !== confirm) {
+        showAlert("Passwords do not match.");
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('users')) || [];
+
+      const exists = users.find(u => u.email === email);
+      if (exists) {
+        showAlert("User already exists.");
+        return;
+      }
+
+      users.push({
+        studentId: id,
+        email: email,
+        password: pw
+      });
+
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert("Account created successfully!");
+      window.location.href = "login.html";
+    }
+
+    function showAlert(msg) {
+      const a = document.getElementById('login-alert');
+      a.textContent = msg;
+      a.style.display = 'flex';
+    }
+  </script>
+
+  <script src="js/auth.js"></script>
+
+</body>
+</html>

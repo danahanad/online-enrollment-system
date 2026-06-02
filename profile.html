@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile – Online Examination System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      Ramilo <span>Institute</span>
+      <small>Online Examination System</small>
+    </div>
+    <div class="header-right">
+      <div class="header-user-name" id="headerUserName">Student</div>
+      <div class="header-avatar" id="headerAvatar">ST</div>
+      <button class="hamburger" onclick="toggleSidebar()" style="background:none;border:none;">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-body">
+    
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">STUDENT PORTAL</div>
+      <nav>
+        <a href="dashboard.html">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="profile.html" class="active">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="exam_select.html">
+          <span class="nav-icon">📝</span> Take Exam
+        </a>
+        <a href="history.html">
+          <span class="nav-icon">📜</span> Exam History
+        </a>
+        <a href="enrollment.html">
+          <span class="nav-icon">📚</span> Enrollment
+        </a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <button class="btn-logout" onclick="logout()">
+        <span>🚪</span> Logout
+      </button>
+    </aside>
+
+    
+    <main class="main-content">
+
+      <div class="page-header">
+        <div>
+          <div class="page-title-text">My Profile</div>
+          <div class="page-subtitle">Manage your personal information and account settings.</div>
+        </div>
+      </div>
+
+      
+      <div id="successAlert" style="display:none;" class="alert alert-success">✅ Profile updated successfully!</div>
+      <div id="errorAlert" style="display:none;" class="alert alert-danger">❌ Error saving profile. Please try again.</div>
+
+      
+      <div class="profile-header" id="profileHeader">
+        <div class="profile-avatar-lg" id="profileAvatar">JD</div>
+        <div>
+          <div class="profile-name" id="profileFullName">Loading...</div>
+          <div class="profile-meta" id="profileStudentId">Student ID</div>
+          <div class="profile-meta" id="profileEmail">email@example.com</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+        
+        <div class="panel" style="grid-column:1/-1;">
+          <div class="panel-title">👤 Personal Information</div>
+          <div class="form-grid">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="firstName" />
+              </div>
+              <div class="form-group">
+                <label>Middle Name</label>
+                <input type="text" id="middleName" placeholder="(Optional)" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="lastName" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" id="dob" />
+              </div>
+              <div class="form-group">
+                <label>Gender</label>
+                <select id="gender">
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Civil Status</label>
+                <select id="civilStatus">
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Divorced">Divorced</option>
+                  <option value="Widowed">Widowed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nationality</label>
+                <input type="text" id="nationality" value="Filipino" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Contact Number</label>
+                <input type="tel" id="contactNumber" placeholder="09171234567" />
+              </div>
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" readonly style="background:#f0f0f0;cursor:not-allowed;" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Home Address</label>
+              <input type="text" id="address" placeholder="Your complete address" />
+            </div>
+            <div class="btn-align-right">
+              <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="panel">
+          <div class="panel-title">👨‍👩‍👦 Guardian Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Mother's Full Name</label>
+              <input type="text" id="motherName" placeholder="Mother's full name" />
+            </div>
+            <div class="form-group">
+              <label>Mother's Contact</label>
+              <input type="tel" id="motherContact" placeholder="Contact number" />
+            </div>
+            <div class="form-group">
+              <label>Father's Full Name</label>
+              <input type="text" id="fatherName" placeholder="Father's full name" />
+            </div>
+            <div class="form-group">
+              <label>Father's Contact</label>
+              <input type="tel" id="fatherContact" placeholder="Contact number" />
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact Name</label>
+              <input type="text" id="emergencyName" placeholder="Emergency contact person" />
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact Number</label>
+              <input type="tel" id="emergencyContact" placeholder="Emergency contact number" />
+            </div>
+            <div class="btn-align-right">
+              <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="panel">
+          <div class="panel-title">🔒 Change Password</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Enter current password" />
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="newPassword" placeholder="At least 6 characters" />
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input type="password" id="confirmPassword" placeholder="Repeat new password" />
+            </div>
+            <div class="btn-align-right">
+              <button class="btn btn-warning" onclick="changePassword()">🔐 Update Password</button>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="panel">
+          <div class="panel-title">📊 Account Statistics</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>📝 Exams Taken:</span>
+              <strong id="statExamsTaken">0</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>🏆 Average Score:</span>
+              <strong id="statAvgScore">0%</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+              <span>✅ Passed Exams:</span>
+              <strong id="statPassed">0</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;">
+              <span>📅 Member Since:</span>
+              <strong id="statMemberSince">-</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2025 Ramilo Institute of Technology — Online Examination System</p>
+    <div class="footer-links"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    
+    
+    function getCurrentUser() {
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('users')) || [];
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function getUserResults() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const allResults = JSON.parse(localStorage.getItem('examResults')) || [];
+      return allResults.filter(r => r.userEmail === user.email);
+    }
+
+    
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    
+    function showAlert(type, message) {
+      const successAlert = document.getElementById('successAlert');
+      const errorAlert = document.getElementById('errorAlert');
+      
+      if (type === 'success') {
+        successAlert.textContent = message || '✅ Profile updated successfully!';
+        successAlert.style.display = 'flex';
+        setTimeout(() => { successAlert.style.display = 'none'; }, 3000);
+      } else {
+        errorAlert.textContent = message || '❌ Error saving profile. Please try again.';
+        errorAlert.style.display = 'flex';
+        setTimeout(() => { errorAlert.style.display = 'none'; }, 3000);
+      }
+    }
+
+    
+    function loadProfile() {
+      const user = getCurrentUser();
+      
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const users = getUsers();
+      const userData = users.find(u => u.email === user.email);
+      
+      if (!userData) return;
+
+      
+      const profileName = userData.profile?.firstName || user.email.split('@')[0];
+      document.getElementById('headerUserName').textContent = profileName;
+      document.getElementById('headerAvatar').textContent = profileName.substring(0, 2).toUpperCase();
+
+      
+      const profile = userData.profile || {
+        firstName: user.email.split('@')[0] || 'Student',
+        middleName: '',
+        lastName: '',
+        dob: '',
+        gender: '',
+        civilStatus: 'Single',
+        nationality: 'Filipino',
+        contactNumber: '',
+        address: '',
+        motherName: '',
+        motherContact: '',
+        fatherName: '',
+        fatherContact: '',
+        emergencyName: '',
+        emergencyContact: '',
+        createdAt: userData.createdAt || new Date().toISOString()
+      };
+
+      
+      const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+      document.getElementById('profileFullName').textContent = fullName || user.email.split('@')[0];
+      document.getElementById('profileStudentId').textContent = userData.studentId || 'Not assigned';
+      document.getElementById('profileEmail').textContent = user.email;
+      
+      
+      const initials = (profile.firstName?.charAt(0) || '') + (profile.lastName?.charAt(0) || '');
+      document.getElementById('profileAvatar').textContent = initials.toUpperCase() || user.email.charAt(0).toUpperCase();
+
+      
+      document.getElementById('firstName').value = profile.firstName || '';
+      document.getElementById('middleName').value = profile.middleName || '';
+      document.getElementById('lastName').value = profile.lastName || '';
+      document.getElementById('dob').value = profile.dob || '';
+      document.getElementById('gender').value = profile.gender || '';
+      document.getElementById('civilStatus').value = profile.civilStatus || 'Single';
+      document.getElementById('nationality').value = profile.nationality || 'Filipino';
+      document.getElementById('contactNumber').value = profile.contactNumber || '';
+      document.getElementById('email').value = user.email;
+      document.getElementById('address').value = profile.address || '';
+
+      
+      document.getElementById('motherName').value = profile.motherName || '';
+      document.getElementById('motherContact').value = profile.motherContact || '';
+      document.getElementById('fatherName').value = profile.fatherName || '';
+      document.getElementById('fatherContact').value = profile.fatherContact || '';
+      document.getElementById('emergencyName').value = profile.emergencyName || '';
+      document.getElementById('emergencyContact').value = profile.emergencyContact || '';
+
+      
+      const results = getUserResults();
+      const examsTaken = results.length;
+      const totalPercent = results.reduce((sum, r) => sum + (r.percentScore || 0), 0);
+      const avgScore = examsTaken > 0 ? Math.round(totalPercent / examsTaken) : 0;
+      const passedCount = results.filter(r => r.passed).length;
+      
+      document.getElementById('statExamsTaken').textContent = examsTaken;
+      document.getElementById('statAvgScore').textContent = avgScore + '%';
+      document.getElementById('statPassed').textContent = passedCount;
+      
+      const memberDate = profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : 'Recently';
+      document.getElementById('statMemberSince').textContent = memberDate;
+    }
+
+    
+    function saveProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const users = getUsers();
+      const userIndex = users.findIndex(u => u.email === user.email);
+      
+      if (userIndex === -1) return;
+
+      
+      const profileData = {
+        firstName: document.getElementById('firstName').value.trim(),
+        middleName: document.getElementById('middleName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        dob: document.getElementById('dob').value,
+        gender: document.getElementById('gender').value,
+        civilStatus: document.getElementById('civilStatus').value,
+        nationality: document.getElementById('nationality').value.trim(),
+        contactNumber: document.getElementById('contactNumber').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        motherName: document.getElementById('motherName').value.trim(),
+        motherContact: document.getElementById('motherContact').value.trim(),
+        fatherName: document.getElementById('fatherName').value.trim(),
+        fatherContact: document.getElementById('fatherContact').value.trim(),
+        emergencyName: document.getElementById('emergencyName').value.trim(),
+        emergencyContact: document.getElementById('emergencyContact').value.trim(),
+        createdAt: users[userIndex].profile?.createdAt || new Date().toISOString(),
+        lastUpdated: new Date().toISOString()
+      };
+
+      
+      if (!profileData.firstName || !profileData.lastName) {
+        showAlert('error', 'First name and last name are required!');
+        return;
+      }
+
+      
+      users[userIndex].profile = profileData;
+      saveUsers(users);
+
+      
+      const currentUser = getCurrentUser();
+      currentUser.name = `${profileData.firstName} ${profileData.lastName}`;
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+      
+      loadProfile();
+      showAlert('success', 'Profile saved successfully!');
+    }
+
+    
+    function changePassword() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        showAlert('error', 'Please fill in all password fields.');
+        return;
+      }
+
+      const users = getUsers();
+      const userIndex = users.findIndex(u => u.email === user.email);
+      
+      if (users[userIndex].password !== currentPassword) {
+        showAlert('error', 'Current password is incorrect!');
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        showAlert('error', 'New password must be at least 6 characters.');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showAlert('error', 'New passwords do not match!');
+        return;
+      }
+
+      
+      users[userIndex].password = newPassword;
+      saveUsers(users);
+
+      
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+
+      showAlert('success', 'Password changed successfully!');
+    }
+
+    
+    function setActiveNavLink() {
+      const currentPage = window.location.pathname.split('/').pop();
+      const links = document.querySelectorAll('.sidebar nav a');
+      links.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPage || (currentPage === '' && href === 'profile.html')) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+
+    
+    function setupSidebarLinks() {
+      const links = document.querySelectorAll('.sidebar nav a, .btn-logout');
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+          }
+        });
+      });
+    }
+
+    
+    function checkAuth() {
+      const user = localStorage.getItem('currentUser');
+      if (!user) {
+        window.location.href = 'login.html';
+      }
+    }
+
+    
+    function init() {
+      checkAuth();
+      loadProfile();
+      setActiveNavLink();
+      setupSidebarLinks();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
